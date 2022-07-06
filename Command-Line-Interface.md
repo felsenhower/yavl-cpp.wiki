@@ -27,7 +27,7 @@ $ ./yavl-compiler examples/simple_spec.yaml simple.h
 ```
 
 <details>
-  <summary>See `examples/simple_spec.yaml` (click to expand!)</summary>
+  <summary>See <code>examples/simple_spec.yaml</code> (click to expand!)</summary>
 
 ```YAML
 ExtraIncludes: [<vector>, <string>]
@@ -47,7 +47,7 @@ Types:
 </details>
 
 <details>
-  <summary>See `simple.h` (click to expand!)</summary>
+  <summary>See <code>simple.h</code> (click to expand!)</summary>
 
 ```C++
 #pragma once
@@ -156,13 +156,59 @@ If you're only interested in the data-structure declarations and not in in the r
 
 If, on the other hand, you are interested only in everything **but** the declarations, run `yaml-validator` with `--no-emit-declarations`. This is useful if you want to keep the declarations and data-bindings in separate headers.
 
-
-
-
 ## YAVL Validator
+
+```
+Usage: ./yavl-validator DOC LIB TYPENAME
+```
+
+`yavl-validator` can be used to check if a YAML document matches a spec. For this, the spec has to be compiled to a header using `yavl-compiler` and a dynamic library `.so` file has to be created which includes your generated header.
+
+> :warning: **Attention: This is potentially dangerous!** Never do this in a working environment you don't trust 100 %. This is purely for demonstration purposes.
+
+The arguments are:
+- `DOC`: The YAML sample to check.
+- `LIB` The compiled dynamic library containing the spec.
+- `TYPENAME`: The typename defined in the spec that `DOC` should match.
+
+Take a look inside [`validate.sh`](#validatesh) to find out how this works in detail, or, even more simple, just use `validate.sh`.
 
 ## Scripts
 
 ### `validate.sh`
 
+`validate.sh` can be used to check if a YAML document matches a spec.
+
+> :warning: **Attention: This is potentially dangerous!** This script uses `yavl-compiler` to generate, `g++` to compile, and `yavl-validator` to execute potentioally malicious code. Never do this in a working environment you don't trust 100%. This is purely for demonstration purposes.
+
+The following will check if the document `examples/simple_sample_correct.yaml` matches the type `TopType` that is defined in the spec `examples/simple_spec.yaml`:
+
+```bash
+$ ./validate.sh examples/simple_sample_correct.yaml examples/simple_spec.yaml TopType
+Compiling spec...
+Compiling shared object...
+Validating...
+Validation successful!
+```
+
+When executed with a sample that **doesn't** match the spec, the script will throw an error message and return `EXIT_FAILURE`:
+
+```bash
+$ ./validate.sh examples/simple_sample_incorrect.yaml examples/simple_spec.yaml TopType
+Compiling spec...
+Compiling shared object...
+Validating...
+Validation failed!
+Error: 
+  Missing key "my_str" during conversion to type "TopType"
+```
+
+
+
 ### `test.sh`
+
+The `examples` directory contains a number of specs with a correct and an incorrect sample each.
+
+`test.sh` is a simple script which tries to validate each of these samples against their corresponding specs and checks if the correct samples are validated successfully and that `validate.sh` returns a non-zero exit code on the incorrect samples.
+
+> :warning: **Attention: This is potentially dangerous!** This script uses `yavl-compiler` to generate, `g++` to compile, and `yavl-validator` to execute potentioally malicious code. Never do this in a working environment you don't trust 100%. This is purely for demonstration purposes.
