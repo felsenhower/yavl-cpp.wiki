@@ -207,6 +207,11 @@ Error:
 
 The `examples` directory contains a number of specs with a correct and an incorrect sample each.
 
-`test.sh` is a simple script which tries to validate each of these samples against their corresponding specs and checks if the correct samples are validated successfully and that `validate.sh` returns a non-zero exit code on the incorrect samples.
+`test.sh` is a simple script which ...
+- ... verifies that the header compiled from the spec spec is identical to the header in the include directory (which shows that `yavl-compiler` is deterministic)
+- ... verifies that the spec spec matches itself
+- ... verifies that each spec in the `examples` directory matches the spec spec
+- ... verifies that each correct sample in the `examples` directory matches their corresponding spec
+- ... verifies that each incorrect sample in the `examples` directory does not match their corresponding spec (it is only checked that the exit code is non-zero)
 
 > :warning: **Attention: This is potentially dangerous!** This script uses `yavl-compiler` to generate, `g++` to compile, and `yavl-validator` to execute potentioally malicious code. Never do this in a working environment you don't trust 100%. This is purely for demonstration purposes.

@@ -347,4 +347,9 @@ Example:
 
 ```YAML
 ExtraIncludes: [<string>]
-``` 
+```
+
+## Closing remarks
+
+By the way, there is a file `spec_spec.yaml` which contains the spec for spec files, and therefore also for itself.
+The corresponding header is located in `include/yavl-cpp/spec.h`.
