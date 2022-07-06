@@ -74,6 +74,8 @@ The following data structures work out of the box:
 - Map types:
     - `std::map`
     - `std::unordered_map`
+- Optional fields:
+    - `std::optional`
 
 I would like to support more types in the future (`std::any`,
 `std::bitset`,
@@ -82,7 +84,6 @@ I would like to support more types in the future (`std::any`,
 `std::list`,
 `std::multimap`,
 `std::multiset`,
-`std::optional`,
 `std::pair`,
 `std::queue`,
 `std::stack`,
@@ -208,7 +209,7 @@ Maps can be used in different ways:
 The easiest is simply declaring them under `Types`.
 If you declare a type in your YAVL file that is a **map** itself, `yavl-compiler` will generate a C++ `struct` from it. Its fields must then be key-value pairs of field names and types. You have to ensure yourself that the types you specify are valid, i.e. either built-in, declared in a header you include, or specified in the YAVL file above.
 
-When reading YAML into generated structs, the names of the keys and their types have to match exactly. No fields may miss, and no extra keys may be present.
+When reading YAML into generated structs, the names of the keys and their types have to match exactly. No fields may miss (except for [optional fields](#optional-fields)), and no extra keys may be present.
 
 Alternatively, you can use the following STL containers:
 
@@ -218,6 +219,45 @@ Alternatively, you can use the following STL containers:
 | `std::unordered_map<K,T>`: | Like `map`, but the order gets lost. |
 
 As you can see in the example above, both generated structs and STL maps can be read from YAML maps. The only difference is that you can freely choose the keys when using STL maps.
+
+### Optional Fields
+
+<details>
+  <summary>Example spec (click to expand!)</summary>
+
+```YAML
+Types:
+    TopType:
+        optional_1: std::optional<int>
+        optional_2: std::optional<int>
+        optional_3: std::optional<int>
+``` 
+</details>
+
+<details>
+  <summary>Matching sample (click to expand!)</summary>
+
+```YAML
+optional_1: 5
+optional_2: null
+```
+</details>
+
+<details>
+  <summary>Generated code (click to expand!)</summary>
+
+```C++
+struct TopType {
+  std::optional<int> optional_1;
+  std::optional<int> optional_2;
+  std::optional<int> optional_3;
+};
+```
+</details>
+
+Normally, when reading from a YAML document into a generated struct, the fields have to match exactly. No fields can be omitted or added.
+
+However, if you declare a field as `std::optional<T>`, the field might hold a valid value of `T`, `null` or might even miss from the YAML document.
 
 ### Enum Types
 
