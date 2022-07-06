@@ -19,9 +19,9 @@ Types:
 
 All types are declared under the key `Types` (a YAVL document may also contain optional [Meta Fields](#meta-fields)). Depending on the kind of the children, different types will be generated:
 
-- If the child is a **scalar**, an **alias** (`typedef`) will be generated.
-- If the child is a **sequence**, an **enum** will be generated.
-- If the child is a **map**, a **struct** will be generated.
+- If the child is a **scalar**, an **alias** (`typedef`) will be generated (like `String`).
+- If the child is a **sequence**, an **enum** will be generated (like `EnumType`).
+- If the child is a **map**, a **struct** will be generated (like `TopType`).
 
 Therefore, the header that is generated from this example (without data-bindings, see [Command Line Interface](Command-Line-Interface)) looks like this:
 

@@ -203,8 +203,6 @@ Error:
   Missing key "my_str" during conversion to type "TopType"
 ```
 
-
-
 ### `test.sh`
 
 The `examples` directory contains a number of specs with a correct and an incorrect sample each.
