@@ -17,13 +17,13 @@ Types:
         my_str: String
 ```
 
-All types are declared under the key `Types`. Depending on the kind of the children, different types will be generated:
+All types are declared under the key `Types` (a YAVL document may also contain optional [Meta Fields](#meta-fields)). Depending on the kind of the children, different types will be generated:
 
 - If the child is a **scalar**, an **alias** (`typedef`) will be generated.
 - If the child is a **sequence**, an **enum** will be generated.
 - If the child is a **map**, a **struct** will be generated.
 
-Therefore, the header that is generated from this example (without data-bindings, see [Command Line Interface]()) looks like this:
+Therefore, the header that is generated from this example (without data-bindings, see [Command Line Interface](Command-Line-Interface)) looks like this:
 
 ```C++
 #pragma once
@@ -90,14 +90,12 @@ I would like to support more types in the future (`std::any`,
 `std::unordered_multiset`,
 `std::variant`), feel free to make a Pull Request. :)
 
-## Sequence Types
+## Type declarations
 
-<table>
-<tr>
-<td> Example spec </td> <td> Valid sample </td> <td> Generated code </td>
-</tr>
-<tr>
-<td>
+### Sequence Types
+
+<details>
+  <summary>Example spec (click to expand!)</summary>
 
 ```YAML
 Types:
@@ -108,11 +106,12 @@ Types:
         set_var: std::set<int>
         unordered_set_var: std::unordered_set<int>
         tuple_var: std::tuple<int, std::string>
-```
+``` 
+</details>
 
-</td>
-<td>
-    
+<details>
+  <summary>Matching sample (click to expand!)</summary>
+
 ```YAML
 vector_var: [1, 2, 3, 4, 5]
 array_var: [6, 7, 8, 9, 10]
@@ -121,8 +120,10 @@ set_var: [16, 17, 18, 19, 20]
 unordered_set_var: [21, 22, 23, 24, 25]
 tuple_var: [5, "foobar"]
 ```
-</td>
-<td>
+</details>
+
+<details>
+  <summary>Generated code (click to expand!)</summary>
 
 ```C++
 struct TopType {
@@ -134,28 +135,176 @@ struct TopType {
   std::tuple<int, std::string> tuple_var;
 };
 ```
-
-</td>
-</tr>
-</table>
+</details>
 
 The following types can be auto-converted from and to YAML sequences:
 
-| Data structure           | Notes                                                                                                                                                               |
-|--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `std::vector<T>`:        | Type of the values gets checked.                                                                                                                                    |
-| `std::array<T, N>`:      | Like `vector`, but length also gets checked.                                                                                                                        |
-| `T[N]` (C-style array):  | Like `array`. Note that the syntax in YAVL is `field: int[5]` and the syntax in C++ is `int field[5]`. For complicated arrays, a type alias might be more suitable. |
-| `std::set<T>`:           | Like `vector`, but items must not be duplicate.                                                                                                                     |
-| `std::unordered_set<T>`: | Like `set`, but the order gets lost.                                                                                                                                |
-| `<std::tuple<T...>`:     | The types must match exactly.  
+| Data structure | Notes |
+|-|-|
+| `std::vector<T>`: | Type of the values gets checked. |
+| `std::array<T, N>`: | Like `vector`, but length also gets checked. |
+| `T[N]` (C-style array): | Like `array`. Note that the syntax in YAVL is `field: int[5]` and the syntax in C++ is `int field[5]`. For complicated arrays, a type alias might be more suitable. |
+| `std::set<T>`: | Like `vector`, but items must not be duplicate. |
+| `std::unordered_set<T>`: | Like `set`, but the order gets lost. |
+| `<std::tuple<T...>`: | The types must match exactly. |
 
-## Type Aliases
+### Map Types
 
+<details>
+  <summary>Example spec (click to expand!)</summary>
 
+```YAML
+Types:
+    StructType:
+        f9: int
+        f8: int
+        f7: int
+    TopType:
+        struct_var: StructType
+        map_var: std::map<std::string, int>
+        unordered_map_var: std::unordered_map<std::string, int>
+``` 
+</details>
 
+<details>
+  <summary>Matching sample (click to expand!)</summary>
 
-## Map Types
+```YAML
+struct_var:
+    f9: 5
+    f8: 6
+    f7: 7
+map_var:
+    f6: 8
+    f5: 9
+    f4: 10
+unordered_map_var:
+    f3: 11
+    f2: 12
+    f1: 13
+```
+</details>
 
+<details>
+  <summary>Generated code (click to expand!)</summary>
 
-## Enum Types
+```C++
+struct StructType {
+  int f9;
+  int f8;
+  int f7;
+};
+
+struct TopType {
+  StructType struct_var;
+  std::map<std::string, int> map_var;
+  std::unordered_map<std::string, int> unordered_map_var;
+};
+```
+</details>
+
+Maps can be used in different ways:
+
+The easiest is simply declaring them under `Types`.
+If you declare a type in your YAVL file that is a **map** itself, `yavl-compiler` will generate a C++ `struct` from it. Its fields must then be key-value pairs of field names and types. You have to ensure yourself that the types you specify are valid, i.e. either built-in, declared in a header you include, or specified in the YAVL file above.
+
+When reading YAML into generated structs, the names of the keys and their types have to match exactly. No fields may miss, and no extra keys may be present.
+
+Alternatively, you can use the following STL containers:
+
+| Data structure | Notes |
+|-|-|
+| `std::map<K,T>`: | Types must match, no duplicate keys allowed. |
+| `std::unordered_map<K,T>`: | Like `map`, but the order gets lost. |
+
+As you can see in the example above, both generated structs and STL maps can be read from YAML maps. The only difference is that you can freely choose the keys when using STL maps.
+
+### Enum Types
+
+<details>
+  <summary>Example spec (click to expand!)</summary>
+
+```YAML
+Types:
+    EnumType:
+        - small
+        - medium
+        - large
+    TopType:
+        enum_var: EnumType
+``` 
+</details>
+
+<details>
+  <summary>Matching sample (click to expand!)</summary>
+
+```YAML
+enum_var: medium
+```
+</details>
+
+<details>
+  <summary>Generated code (click to expand!)</summary>
+
+```C++
+enum EnumType {
+  small,
+  medium,
+  large
+};
+
+struct TopType {
+  EnumType enum_var;
+};
+```
+</details>
+
+When a type specified in a YAVL spec is a **sequence**, an `enum` will be generated. This enum contains the valid choices of the type. In the corresponding YAML document, this field has to be a **string** which holds either of the choices.
+
+### Type Aliases
+
+<details>
+  <summary>Example spec (click to expand!)</summary>
+
+```YAML
+Types:
+    MyInt: int
+    TopType:
+        my_int: MyInt
+``` 
+</details>
+
+<details>
+  <summary>Matching sample (click to expand!)</summary>
+
+```YAML
+my_int: 5
+```
+</details>
+
+<details>
+  <summary>Generated code (click to expand!)</summary>
+
+```C++
+typedef int MyInt;
+
+struct TopType {
+  MyInt my_int;
+};
+
+```
+</details>
+
+When a type in your YAVL document is a **scalar**, a `typedef` will be generated that simply defines your type name to be the specified value.
+
+## Meta Fields
+
+**`ExtraIncludes`: Sequence of Strings**
+
+Adds more `#include`s to the generated header.
+
+Example:
+
+```YAML
+ExtraIncludes: [<string>]
+``` 
