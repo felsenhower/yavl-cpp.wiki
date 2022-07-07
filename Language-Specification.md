@@ -79,7 +79,8 @@ The following data structures work out of the box:
 - Optional fields:
     - `std::optional`
 
-I would like to support more types in the future (`std::any`,
+> :information_source: **Note:** I would like to support more types in the future (e.g. 
+`std::any`,
 `std::bitset`,
 `std::deque`,
 `std::forward_list`,
@@ -91,7 +92,22 @@ I would like to support more types in the future (`std::any`,
 `std::stack`,
 `std::unordered_multimap`,
 `std::unordered_multiset`,
-`std::variant`), feel free to make a Pull Request. :)
+`std::variant`).
+> 
+> For a container `foo<T>`, this is only a matter of implementing the following two functions in `include/yavl-cpp/convert.h`:
+> ```C++
+> template<typename T>
+> inline void operator>>(const YAML::Node &node, foo<T> &obj) {
+>   // Load node into obj.
+> }
+> 
+> template<typename T>
+> inline YAML::Emitter &operator<<(YAML::Emitter &output, const foo<T> &input) {
+>   // Write input to output.
+>   return output;
+> }
+> ```
+> So feel free to make a Pull Request. :)
 
 ## Type declarations
 
@@ -353,17 +369,18 @@ When a type in your YAVL document is a **scalar**, a `typedef` will be generated
 
 ## Meta Fields
 
-**`ExtraIncludes`: Sequence of Strings**
+> :information_source: **Note:** There is a file `spec_spec.yaml` which contains the spec for spec files, and therefore also for itself.
+>
+> The corresponding header is located in `include/yavl-cpp/spec.h`.
+>
+> Below is a list of Meta Fields and their type as declared in the spec spec.
 
-Adds more `#include`s to the generated header.
+- **`ExtraIncludes: std::optional<std::vector<std::string>>`**:
+  <p>Adds more `#include`s to the generated header. This is usually not necessary, since the headers for all supported types are already included in the `convert.h` which itself gets included if you choose to emit readers, writers, or a validator (default).
+  I simply chose to include this flag in all examples so that the generated headers are also valid if you choose to only emit the declarations.</p>
+  <p>Example:
 
-Example:
-
-```YAML
-ExtraIncludes: [<string>]
-```
-
-## Closing remarks
-
-By the way, there is a file `spec_spec.yaml` which contains the spec for spec files, and therefore also for itself.
-The corresponding header is located in `include/yavl-cpp/spec.h`.
+  ```YAML
+  ExtraIncludes: [<string>]
+  ```
+  </p>
