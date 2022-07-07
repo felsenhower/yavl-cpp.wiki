@@ -71,9 +71,11 @@ The following data structures work out of the box:
     - `std::set`
     - `std::unordered_set`
     - `std::tuple`
+    - [`tsl::ordered_set`](https://github.com/Tessil/ordered-map)
 - Map types:
     - `std::map`
     - `std::unordered_map`
+    - [`tsl::ordered_map`](https://github.com/Tessil/ordered-map)
 - Optional fields:
     - `std::optional`
 
@@ -104,6 +106,7 @@ Types:
         vector_var: std::vector<int>
         array_var: std::array<int, 5>
         c_array_var: int[5]
+        ordered_set_var: tsl::ordered_set<int>
         set_var: std::set<int>
         unordered_set_var: std::unordered_set<int>
         tuple_var: std::tuple<int, std::string>
@@ -117,8 +120,9 @@ Types:
 vector_var: [1, 2, 3, 4, 5]
 array_var: [6, 7, 8, 9, 10]
 c_array_var: [11, 12, 13, 14, 15]
-set_var: [16, 17, 18, 19, 20]
-unordered_set_var: [21, 22, 23, 24, 25]
+ordered_set_var: [16, 17, 18, 19, 20]
+set_var: [21, 22, 23, 24, 25]
+unordered_set_var: [26, 27, 28, 29, 30]
 tuple_var: [5, "foobar"]
 ```
 </details>
@@ -131,10 +135,12 @@ struct TopType {
   std::vector<int> vector_var;
   std::array<int, 5> array_var;
   int c_array_var[5];
+  tsl::ordered_set<int> ordered_set_var;
   std::set<int> set_var;
   std::unordered_set<int> unordered_set_var;
   std::tuple<int, std::string> tuple_var;
 };
+
 ```
 </details>
 
@@ -145,8 +151,9 @@ The following types can be auto-converted from and to YAML sequences:
 | `std::vector<T>`: | Type of the values gets checked. |
 | `std::array<T, N>`: | Like `vector`, but length also gets checked. |
 | `T[N]` (C-style array): | Like `array`. Note that the syntax in YAVL is `field: int[5]` and the syntax in C++ is `int field[5]`. For complicated arrays, a type alias might be more suitable. |
-| `std::set<T>`: | Like `vector`, but items must not be duplicate. |
-| `std::unordered_set<T>`: | Like `set`, but the order gets lost. |
+| `tsl::ordered_set<T>`: | Like `vector`, but items must not be duplicate. |
+| `std::set<T>`: | Like `ordered_set`, but the insertion order gets lost. |
+| `std::unordered_set<T>`: | Like `set`, but may be heavier and faster. |
 | `<std::tuple<T...>`: | The types must match exactly. |
 
 ### Map Types
@@ -157,11 +164,12 @@ The following types can be auto-converted from and to YAML sequences:
 ```YAML
 Types:
     StructType:
-        f9: int
-        f8: int
-        f7: int
+        f12: int
+        f11: int
+        f10: int
     TopType:
         struct_var: StructType
+        ordered_map_var: tsl::ordered_map<std::string, int>
         map_var: std::map<std::string, int>
         unordered_map_var: std::unordered_map<std::string, int>
 ``` 
@@ -172,17 +180,21 @@ Types:
 
 ```YAML
 struct_var:
-    f9: 5
-    f8: 6
-    f7: 7
+    f12: 1
+    f11: 2
+    f10: 3
+ordered_map_var:
+    f9: 4
+    f8: 5
+    f7: 6
 map_var:
-    f6: 8
-    f5: 9
-    f4: 10
+    f6: 7
+    f5: 8
+    f4: 9
 unordered_map_var:
-    f3: 11
-    f2: 12
-    f1: 13
+    f3: 10
+    f2: 11
+    f1: 12
 ```
 </details>
 
@@ -191,13 +203,14 @@ unordered_map_var:
 
 ```C++
 struct StructType {
-  int f9;
-  int f8;
-  int f7;
+  int f12;
+  int f11;
+  int f10;
 };
 
 struct TopType {
   StructType struct_var;
+  tsl::ordered_map<std::string, int> ordered_map_var;
   std::map<std::string, int> map_var;
   std::unordered_map<std::string, int> unordered_map_var;
 };
@@ -211,14 +224,15 @@ If you declare a type in your YAVL file that is a **map** itself, `yavl-compiler
 
 When reading YAML into generated structs, the names of the keys and their types have to match exactly. No fields may miss (except for [optional fields](#optional-fields)), and no extra keys may be present.
 
-Alternatively, you can use the following STL containers:
+Alternatively, you can use the following STL/TSL containers:
 
 | Data structure | Notes |
 |-|-|
-| `std::map<K,T>`: | Types must match, no duplicate keys allowed. |
-| `std::unordered_map<K,T>`: | Like `map`, but the order gets lost. |
+| `tsl::ordered_map<K,T>`: | Types must match, no duplicate keys allowed. |
+| `std::map<K,T>`: | Like `ordered_map`, but insertion order gets lost. |
+| `std::unordered_map<K,T>`: | Like `map`, but may be heavier and faster. |
 
-As you can see in the example above, both generated structs and STL maps can be read from YAML maps. The only difference is that you can freely choose the keys when using STL maps.
+As you can see in the example above, both generated structs and STL/TSL maps can be read from YAML maps. The only difference is that you can freely choose the keys when using STL/TSL maps. However keep in mind that only with `tsl::ordered_map`, the order of the fields from the YAML document is preserved.
 
 ### Optional Fields
 
