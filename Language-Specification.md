@@ -374,9 +374,11 @@ When a type in your YAVL document is a **scalar**, a `typedef` will be generated
 > The corresponding header is located in `include/yavl-cpp/spec.h`.
 >
 > Below is a list of Meta Fields and their type as declared in the spec spec.
+>
+> All of these fields are declared as `std::optional<...>`, so you can omit all of these fields!
 
 - **`ExtraIncludes: std::optional<std::vector<std::string>>`**:
-  <p>Adds more `#include`s to the generated header. This is usually not necessary, since the headers for all supported types are already included in the `convert.h` which itself gets included if you choose to emit readers, writers, or a validator (default).
+  <p>Adds more <code>#include</code>s to the generated header. This is usually not necessary, since the headers for all supported types are already included in the `convert.h` which itself gets included if you choose to emit readers, writers, or a validator (default).
   I simply chose to include this flag in all examples so that the generated headers are also valid if you choose to only emit the declarations.</p>
   <p>Example:
 
