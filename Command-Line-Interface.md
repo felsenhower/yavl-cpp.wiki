@@ -6,16 +6,25 @@
   <summary>Full usage (click to expand!)</summary>
 
 ```
-Usage: ./yavl-compiler [OPTION...] SPEC HEADER
+usage: yavl-compile [-h] [--no-validate-spec] [--no-emit-declarations] [--no-emit-readers] [--no-emit-writers] [--no-emit-validator] [--no-emit-databindings] <spec.yaml> <header.h>
+
 Generate a C/C++ HEADER file from a YAVL SPEC.
 
-Options:
-  --help                  Print this help.
-  --no-emit-declarations  Don't emit type declarations.
-  --no-emit-readers       Don't emit code to convert from YAML to generated types.
-  --no-emit-validator     Don't emit code to validate a YAML document.
-  --no-emit-writers       Don't emit code to convert from generated types to YAML.
-  ```
+positional arguments:
+  <spec.yaml>           The YAVL spec to compile.
+  <header.h>            The target header file.
+
+options:
+  -h, --help            show this help message and exit
+  --no-validate-spec    Don't validate the spec before compiling (compiling may fail unexpectedly).
+  --no-emit-declarations
+                        Don't emit type declarations.
+  --no-emit-readers     Don't emit code to convert from YAML to generated types.
+  --no-emit-writers     Don't emit code to convert from generated types to YAML.
+  --no-emit-validator   Don't emit code to validate a YAML document.
+  --no-emit-databindings
+                        Shorthand for --no-emit-readers --no-emit-writers --no-emit-validator.
+```
 </details>
 
 `yavl-compiler` is used to create a header file containing data structure declarations and / or data-bindings from a YAVL spec.
@@ -23,7 +32,7 @@ Options:
 To create a header `simple.h` from `examples/simple_spec.yaml`, run
 
 ```bash
-$ ./yavl-compiler examples/simple_spec.yaml simple.h
+$ ./yavl-compile examples/simple_spec.yaml simple.h
 ```
 
 <details>
@@ -152,17 +161,27 @@ inline std::tuple<bool, std::optional<std::string>> validate_simple(const YAML::
 
 </details>
 
-If you're only interested in the data-structure declarations and not in in the readers, writers and validators, run `yavl-validator` with `--no-emit-readers --no-emit-writers --no-emit-validator`. This is useful if you want to generate valid C code (the rest depends on `yaml-cpp` and therefore requires C++). Furthermore, in this case, you are also restricted to types that are available in C, so no STL.
+If you're only interested in the data-structure declarations and not in in the readers, writers and validators, run `yavl-compile` with `--no-emit-databindings`. This is useful if you want to generate valid C code (the rest depends on `yaml-cpp` and therefore requires C++). Furthermore, in this case, you are also restricted to types that are available in C, so no STL.
 
-If, on the other hand, you are interested only in everything **but** the declarations, run `yaml-validator` with `--no-emit-declarations`. This is useful if you want to keep the declarations and data-bindings in separate headers.
+If, on the other hand, you are interested only in everything **but** the declarations, run `yaml-compile` with `--no-emit-declarations`. This is useful if you want to keep the declarations and data-bindings in separate headers.
 
-## YAVL Validator
+## YAVL Spec Validator
 
 ```
-Usage: ./yavl-validator DOC LIB TYPENAME
+Usage: ./yavl-validate-spec SPEC
+
+Check, if the given yaml document is a valid YAVL spec.
 ```
 
-`yavl-validator` can be used to check if a YAML document matches a spec. For this, the spec has to be compiled to a header using `yavl-compiler` and a dynamic library `.so` file has to be created which includes your generated header.
+`yavl-validate-spec` can be used to validate if a YAML file is a given YAVL spec.
+
+## YAVL Sample Validator
+
+```
+Usage: ./yavl-validate-sample DOC LIB TYPENAME
+```
+
+`yavl-validate-sample` can be used to check if a YAML document matches a spec. For this, the spec has to be compiled to a header using `yavl-compile` and a dynamic library `.so` file has to be created which includes your generated header.
 
 > :warning: **Attention: This is potentially dangerous!** Never do this in a working environment you don't trust 100 %. This is purely for demonstration purposes.
 
@@ -179,7 +198,7 @@ Take a look inside [`validate.sh`](#validatesh) to find out how this works in de
 
 `validate.sh` can be used to check if a YAML document matches a spec.
 
-> :warning: **Attention: This is potentially dangerous!** This script uses `yavl-compiler` to generate, `g++` to compile, and `yavl-validator` to execute potentioally malicious code. Never do this in a working environment you don't trust 100%. This is purely for demonstration purposes.
+> :warning: **Attention: This is potentially dangerous!** This script uses `yavl-compile` to generate, `g++` to compile, and `yavl-validate-sample` to execute potentioally malicious code. Never do this in a working environment you don't trust 100%. This is purely for demonstration purposes.
 
 The following will check if the document `examples/simple_sample_correct.yaml` matches the type `TopType` that is defined in the spec `examples/simple_spec.yaml`:
 
@@ -208,10 +227,10 @@ Error:
 The `examples` directory contains a number of specs with a correct and an incorrect sample each.
 
 `test.sh` is a simple script which ...
-- ... verifies that the header compiled from the spec spec is identical to the header in the include directory (which shows that `yavl-compiler` is deterministic)
+- ... verifies that the header compiled from the spec spec is identical to the header in the include directory (which shows that `yavl-compile` is deterministic)
 - ... verifies that the spec spec matches itself
 - ... verifies that each spec in the `examples` directory matches the spec spec
 - ... verifies that each correct sample in the `examples` directory matches their corresponding spec
 - ... verifies that each incorrect sample in the `examples` directory does not match their corresponding spec (it is only checked that the exit code is non-zero)
 
-> :warning: **Attention: This is potentially dangerous!** This script uses `yavl-compiler` to generate, `g++` to compile, and `yavl-validator` to execute potentioally malicious code. Never do this in a working environment you don't trust 100%. This is purely for demonstration purposes.
+> :warning: **Attention: This is potentially dangerous!** This script uses `yavl-compile` to generate, `g++` to compile, and `yavl-validate-sample` to execute potentioally malicious code. Never do this in a working environment you don't trust 100%. This is purely for demonstration purposes.
