@@ -55,14 +55,15 @@ my_int: 5
 my_str: foo
 ```
 
-The `yavl-compiler` does not check any type names you specify. If you make a mistake, the generated header will be wrong.
+`yavl-compile` does not check any type names you specify. If you make a mistake, the generated header will be wrong.
 
 However, some types will automagically have valid data-bindings (if you choose to emit them).
 
 The following data structures work out of the box:
 
 - Scalar types:
-    - Built-in types (`int`, `bool`, `double`, ...)
+    - Built-in types (e.g. `int`, `bool`, `double`, ...)
+    - Types included from headers (e.g. `uint32_t` from `<cstdint>`)
     - `std::string`
 - Sequence types:
     - `std::vector`
@@ -236,7 +237,7 @@ struct TopType {
 Maps can be used in different ways:
 
 The easiest is simply declaring them under `Types`.
-If you declare a type in your YAVL file that is a **map** itself, `yavl-compiler` will generate a C++ `struct` from it. Its fields must then be key-value pairs of field names and types. You have to ensure yourself that the types you specify are valid, i.e. either built-in, declared in a header you include, or specified in the YAVL file above.
+If you declare a type in your YAVL file that is a **map** itself, `yavl-compile` will generate a C++ `struct` from it. Its fields must then be key-value pairs of field names and types. You have to ensure yourself that the types you specify are valid, i.e. either built-in, declared in a header you include, or specified in the YAVL file above.
 
 When reading YAML into generated structs, the names of the keys and their types have to match exactly. No fields may miss (except for [optional fields](#optional-fields)), and no extra keys may be present.
 
@@ -339,8 +340,11 @@ When a type specified in a YAVL spec is a **sequence**, an `enum` will be genera
 ```YAML
 Types:
     MyInt: int
+    MyIntArray: int[5]
     TopType:
         my_int: MyInt
+        my_int_array: MyIntArray
+
 ``` 
 </details>
 
@@ -349,6 +353,7 @@ Types:
 
 ```YAML
 my_int: 5
+my_int_array: [0,1,2,3,4]
 ```
 </details>
 
@@ -358,10 +363,12 @@ my_int: 5
 ```C++
 typedef int MyInt;
 
+typedef int MyIntArray[5];
+
 struct TopType {
   MyInt my_int;
+  MyIntArray my_int_array;
 };
-
 ```
 </details>
 
@@ -384,5 +391,34 @@ When a type in your YAVL document is a **scalar**, a `typedef` will be generated
 
   ```YAML
   ExtraIncludes: [<string>]
+  ```
+  </p>
+- **`CustomCodeGenerator: std::optional<std::tuple<std::string, std::string>>`**:
+  <p>Specifies a custom code generator. The first string is the path of a python
+  module (relative to the spec), the second is the name of a class that is located
+  in this python module which inherits from the <code>CodeGenerator</code> class that is
+  defined in <code>src/yavl.py</code>.</p>
+  <p>You can use to overwrite any behaviour of the code generator this way.
+  </p>
+  <p>Example: <code>examples/custom_code_generator_spec.yaml</code> contains:
+
+  ```YAML
+  CustomCodeGenerator: ["custom_code_generator.py", "MyCustomCodeGenerator"]
+
+  Types:
+      TopType:
+          foo: int
+          bar: double
+  ```
+
+  The class `MyCustomCodeGenerator` defined in `examples/custom_code_generator.py`
+  overwrites the `emit_map_declaration` method so that a `typedef` is emitted
+  for every struct definition:
+
+  ```C
+  typedef struct TopType {
+    int foo;
+    double bar;
+  } TopType;
   ```
   </p>
